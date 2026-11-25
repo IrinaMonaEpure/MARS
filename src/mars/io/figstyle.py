@@ -100,3 +100,12 @@ def caption_margin(margins=None):
     """LaTeX \\captionsetup margin that centres "(a)" under the axes box."""
     m = {**MARGINS_IN, **(margins or {})}
     return f"\\captionsetup{{margin={{{m['left']}in,{m['right']}in}}}}"
+
+# --- Shared rows -------------------------------------------------------------
+# Panels shown side by side must share height and top/bottom margins so their
+# axes line up. Define each row once here and use it from every notebook.
+
+# Degree figure: (a) statistics vs alpha (0.56) + (b) degree distribution (0.42)
+DEG_ROW_HEIGHT = width_in(0.56) * 5 / 7
+DEG_ROW_TOP_IN = 0.17       # room for the legend above panel (a)
+DEG_ROW_BOTTOM_IN = 0.34
