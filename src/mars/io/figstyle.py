@@ -1,36 +1,20 @@
-"""Shared figure settings for the paper.
+"""Matplotlib settings shared by all the figures in the paper.
 
-Usage in a notebook:
-
-    import figstyle as fs
-    fs.apply_style()
-
-    fig, ax = fs.panel(0.56)          # 56% of \\linewidth, default row height
-    ...
-    fs.save(fig, "figures/final/deg_stats")
-
-Every panel is created at its exact printed size, so LaTeX never rescales it
-and fonts come out at the sizes set below in every figure.
+Figures are made at the size they're printed at, so the fonts end up the
+same size everywhere.
 """
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 
-# --- Document geometry ----------------------------------------------------
-# Measure once in Overleaf: put \showthe\linewidth inside a figure environment
-# (before any subfigure) and copy the value here, in pt.
+# \linewidth of the paper, from \showthe\linewidth in Overleaf
 LINEWIDTH_PT = 382.56496
 PT_PER_IN = 72.27
 
-# Default height for a row of side-by-side panels, in inches.
 ROW_HEIGHT_IN = 1.9
+MARGINS_IN = dict(left=0.48, right=0.08, bottom=0.40, top=0.08)  # inches
 
-# Fixed margins around the axes box, in inches. Same values in every panel
-# keep the axes aligned across panels of different widths.
-MARGINS_IN = dict(left=0.48, right=0.08, bottom=0.40, top=0.08)
-
-# --- Fonts ------------------------------------------------------------------
-BASE_PT = 6    # body text of the paper is usually 10pt; ~9 in figures reads well
+BASE_PT = 6
 SMALL_PT = 6
 
 STYLE = {
@@ -45,30 +29,34 @@ STYLE = {
     "font.sans-serif": ["DejaVu Sans"],
     "mathtext.fontset": "dejavusans",
     "axes.formatter.use_mathtext": True,
-    "pdf.fonttype": 42,        # embed TrueType fonts; text stays selectable
+    "pdf.fonttype": 42,
     "savefig.format": "pdf",
     "lines.linewidth": 1.2,
     "axes.linewidth": 0.6,
+    "axes.grid": False,
+    "axes.labelpad": 2.0,
+    "xtick.major.pad": 2.0,
+    "ytick.major.pad": 2.0,
+    "xtick.major.size": 2.5,
+    "ytick.major.size": 2.5,
+    "xtick.minor.size": 1.5,
+    "ytick.minor.size": 1.5,
     "legend.frameon": False,
 }
 
 
 def apply_style():
-    """Apply the shared rcParams. Call once at the top of each notebook."""
     plt.rcParams.update(STYLE)
 
 
 def width_in(fraction=1.0):
-    """Width in inches of `fraction` of \\linewidth."""
+    """Width in inches of a fraction of \\linewidth."""
     return LINEWIDTH_PT * fraction / PT_PER_IN
 
 
 def panel(fraction=1.0, height_in=ROW_HEIGHT_IN, margins=None, **subplot_kw):
-    """Create a figure that is exactly `fraction` of \\linewidth wide.
-
-    Margins are fixed in inches (see MARGINS_IN), so panels of different
-    widths in the same row have their x-axes at the same height.
-    Extra keyword arguments go to plt.subplots (e.g. ncols=2, sharey=True).
+    """plt.subplots, but the figure is `fraction` of \\linewidth wide and the
+    margins are fixed in inches so panels in the same row line up.
     """
     m = {**MARGINS_IN, **(margins or {})}
     w = width_in(fraction)
@@ -83,29 +71,30 @@ def panel(fraction=1.0, height_in=ROW_HEIGHT_IN, margins=None, **subplot_kw):
 
 
 def save(fig, path):
-    """Save as PDF at the exact figure size (no tight cropping).
-
-    `path` can be a str or a pathlib.Path; ".pdf" is added if missing and
-    the parent folder is created if needed.
-    """
+    # no bbox_inches="tight" here, it would change the figure size
     path = Path(path)
     if path.suffix != ".pdf":
         path = path.with_suffix(".pdf")
     path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(path)  # deliberately no bbox_inches="tight"
+    fig.savefig(path)
     return path
 
 
 def caption_margin(margins=None):
-    """LaTeX \\captionsetup margin that centres "(a)" under the axes box."""
+    """\\captionsetup line that centres the subfigure label under the axes."""
     m = {**MARGINS_IN, **(margins or {})}
     return f"\\captionsetup{{margin={{{m['left']}in,{m['right']}in}}}}"
 
-# --- Shared rows -------------------------------------------------------------
-# Panels shown side by side must share height and top/bottom margins so their
-# axes line up. Define each row once here and use it from every notebook.
 
-# Degree figure: (a) statistics vs alpha (0.56) + (b) degree distribution (0.42)
+# Rows of panels that sit next to each other need the same height and
+# top/bottom margins.
+
+# Fig. 6: degree stats (0.56) + degree distribution (0.42)
 DEG_ROW_HEIGHT = width_in(0.56) * 5 / 7
-DEG_ROW_TOP_IN = 0.17       # room for the legend above panel (a)
+DEG_ROW_TOP_IN = 0.17  # legend goes here
 DEG_ROW_BOTTOM_IN = 0.34
+
+# Fig. 7 and 8
+PROP_FRACTION = 0.48
+PROP_ROW_HEIGHT = width_in(PROP_FRACTION) * 0.62
+PROP_MARGINS_IN = dict(left=0.52, right=0.04, top=0.04, bottom=0.30)
