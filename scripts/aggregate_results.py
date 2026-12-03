@@ -4,7 +4,7 @@ from pathlib import Path
 
 import numpy as np
 
-from msean.measurements.batch import combine_distributions
+from mars.measurements.batch import combine_distributions
 
 
 DISTRIBUTION_RESOLUTIONS = {
@@ -131,6 +131,7 @@ def main():
     combined = aggregate_results(all_results)
 
     output_path = Path(args.output)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
 
     with open(output_path, "wb") as f:
         pickle.dump(combined, f)
